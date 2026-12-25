@@ -1,14 +1,9 @@
-import React, { useEffect } from 'react'
 // import reactLogo from './assets/react.svg'
 // import viteLogo from '/vite.svg'
 import { useSelector } from 'react-redux'
 
 
-// NOTE: also change App.tsx
-// Use this for local development.
-// import { useSeneca } from '@seneca/redux-dev'
-// Use this to validate a published version.
-import { useSeneca } from '@seneca/redux-dev'
+import { useSeneca } from '@seneca/redux'
 
 
 
