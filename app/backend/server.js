@@ -11,15 +11,16 @@ const PORT = {
 
 const seneca = new Seneca({legacy:false})
       .test('print')
-      .use('promisify')
       .use('entity')
       .use('repl')
       .use('gateway$public', {
         allow: {
           'aim:req,on:count': [],
-          'aim:req,on:entity,cmd:*': [
-            { zone: null, base: null, name: 'foo' }
-          ]
+          // The messages of @seneca/browser-store.
+          'aim:req,on:entity,save:entity': [{ name: 'foo' }],
+          'aim:req,on:entity,load:entity': [{ name: 'foo' }],
+          'aim:req,on:entity,list:entity': [{ name: 'foo' }],
+          'aim:req,on:entity,remove:entity': [{ name: 'foo' }],
         },
         error: {
           message: true,
@@ -84,19 +85,19 @@ const seneca = new Seneca({legacy:false})
         
         seneca
           .fix('aim:req,on:entity')
-          .message('cmd:save', async function save(msg) {
+          .message('save:entity', async function save(msg) {
             return {
               ok: true,
-              ent: (await this.entity(canon(msg)).save$(msg.ent)).data$(),
+              item: (await this.entity(canon(msg)).save$(msg.ent)).data$(),
             }
           })
-          .message('cmd:load', async function save(msg) {
+          .message('load:entity', async function save(msg) {
             return {
               ok: true,
-              ent: (await this.entity(canon(msg)).load$(msg.q))?.data$(),
+              item: (await this.entity(canon(msg)).load$(msg.q))?.data$(),
             }
           })
-          .message('cmd:list', async function save(msg) {
+          .message('list:entity', async function save(msg) {
             return {
               ok: true,
               list: (await this.entity(canon(msg)).list$(msg.q)).map((n) =>
@@ -104,10 +105,12 @@ const seneca = new Seneca({legacy:false})
               ),
             }
           })
-          .message('cmd:remove', async function remove(msg) {
+          .message('remove:entity', async function remove(msg) {
             return {
               ok: true,
-              ent: (await this.entity(canon(msg)).remove$(msg.q))?.data$(),
+              item: (
+                await this.entity(canon(msg)).remove$({ ...msg.q, load$: true })
+              )?.data$(),
             }
           })
       })

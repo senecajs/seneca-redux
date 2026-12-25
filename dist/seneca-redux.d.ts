@@ -1,50 +1,5 @@
-import { default as default_2 } from 'react';
-import { EnhancedStore } from '@reduxjs/toolkit';
-import { Slice } from '@reduxjs/toolkit';
-import { SliceSelectors } from '@reduxjs/toolkit';
-import { StoreEnhancer } from 'redux';
-import { ThunkDispatch } from 'redux-thunk';
-import { Tuple } from '@reduxjs/toolkit';
-import { UnknownAction } from 'redux';
-
-declare function entityPrepare(state: any, path: string): void;
-
-declare function Redux(this: any, options: any): {
-    name: string;
-    exports: {
-        slice: Slice<any, {
-        response: (state: any, action: any) => void;
-        entityResponse: (state: any, action: any) => void;
-        update: (state: any, action: any) => void;
-        modifier: (state: any, action: any) => void;
-        }, any, any, SliceSelectors<any>>;
-        store: EnhancedStore<any, UnknownAction, Tuple<[StoreEnhancer<    {
-        dispatch: ThunkDispatch<any, undefined, UnknownAction>;
-        }>, StoreEnhancer]>>;
-        slotSelectors: (path?: string) => {
-            space: string[];
-            slot: string;
-            selectItem: (state: any) => any;
-            selectList: (state: any) => any;
-            selectMeta: (state: any, kind: 'item' | 'list') => any;
-        };
-        errlog: any[];
-        msglog: any[];
-        entityPrepare: typeof entityPrepare;
-    };
-};
-
-declare namespace Redux {
-    var defaults: SenecaReduxFullOptions;
-    var SenecaProvider: (spec: any) => default_2.FunctionComponentElement<default_2.ProviderProps<null>>;
-    var useSeneca: () => null;
-}
-export { Redux }
-export default Redux;
-
-export declare const SenecaProvider: (spec: any) => default_2.FunctionComponentElement<default_2.ProviderProps<null>>;
-
-declare type SenecaReduxFullOptions = {
+import React from 'react';
+type SenecaReduxFullOptions = {
     name: string;
     debug: boolean;
     log: {
@@ -55,17 +10,45 @@ declare type SenecaReduxFullOptions = {
     store: any;
     slot: Record<string, any>;
 };
-
-export declare type SenecaReduxOptions = Partial<SenecaReduxFullOptions>;
-
-export declare const useSeneca: () => null;
-
-export { }
-
-
+type SenecaReduxOptions = Partial<SenecaReduxFullOptions>;
+type SenecaReduxExports = {
+    slice: {
+        name: string;
+        reducer: (state: any, action: any) => any;
+        actions: Record<string, (payload: any) => {
+            type: string;
+            payload: any;
+        }>;
+        getInitialState: () => any;
+    };
+    store: {
+        dispatch: (action: any) => any;
+        getState: () => any;
+        subscribe: (listener: () => void) => () => void;
+        replaceReducer: (reducer: any) => void;
+    };
+    slotSelectors: (path?: string) => {
+        space: string[];
+        slot: string;
+        selectItem: (state: any) => any;
+        selectList: (state: any) => any[];
+        selectMeta: (state: any, kind: 'item' | 'list') => any;
+    };
+    errlog: any[];
+    msglog: any[];
+    entityPrepare: (state: any, path: string) => void;
+};
+declare function Redux(this: any, options: any): {
+    name: string;
+    exports: SenecaReduxExports;
+};
 declare namespace Redux {
-    var defaults: SenecaReduxFullOptions;
-    var SenecaProvider: (spec: any) => React.FunctionComponentElement<React.ProviderProps<null>>;
-    var useSeneca: () => null;
+    var defaults: ({ valid }: any) => SenecaReduxFullOptions;
+    var SenecaProvider: (spec: any) => React.FunctionComponentElement<React.ProviderProps<any>>;
+    var useSeneca: () => any;
 }
-
+declare const SenecaProvider: (spec: any) => React.FunctionComponentElement<React.ProviderProps<any>>;
+declare const useSeneca: () => any;
+export type { SenecaReduxOptions, SenecaReduxExports, };
+export { SenecaProvider, useSeneca, Redux, };
+export default Redux;

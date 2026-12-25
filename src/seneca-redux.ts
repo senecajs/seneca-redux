@@ -1,17 +1,14 @@
 import React, { createContext, useContext } from 'react'
 import { createSlice, configureStore } from '@reduxjs/toolkit'
 
-import { Gubu } from 'gubu'
 
-import Pkg from '../package.json'
+// The package version, set by the build (see vite.config.mjs).
+declare const PKG_VERSION: string
 
 
 // TODO: remove slots - just use spaces
 // each space has one list and one item
 // TODO: don't use canons - use sub props: foo.bar - better DX
-
-
-const { One, Default, Any, Min, Skip, Required, Open } = Gubu
 
 
 type SenecaReduxFullOptions = {
@@ -29,32 +26,58 @@ type SenecaReduxFullOptions = {
 type SenecaReduxOptions = Partial<SenecaReduxFullOptions>
 
 
-const defaults: SenecaReduxFullOptions = {
+// Redux Toolkit is part of the build, so the published types do not import it.
+type SenecaReduxExports = {
+  slice: {
+    name: string
+    reducer: (state: any, action: any) => any
+    actions: Record<string, (payload: any) => { type: string, payload: any }>
+    getInitialState: () => any
+  }
+  store: {
+    dispatch: (action: any) => any
+    getState: () => any
+    subscribe: (listener: () => void) => () => void
+    replaceReducer: (reducer: any) => void
+  }
+  slotSelectors: (path?: string) => {
+    space: string[]
+    slot: string
+    selectItem: (state: any) => any
+    selectList: (state: any) => any[]
+    selectMeta: (state: any, kind: 'item' | 'list') => any
+  }
+  errlog: any[]
+  msglog: any[]
+  entityPrepare: (state: any, path: string) => void
+}
+
+
+const defaults = ({ valid }: any): SenecaReduxFullOptions => ({
   name: 'seneca',
   debug: false,
   log: {
     err: true,
     msg: false,
   },
-  state: Default({
-  }, Open({}))/*.Default({
-    entity: {
-      main: {}
-    }
-  })*/,
+  state: valid.Default({}, valid.Open({})),
   store: {},
 
   slot: {
   },
-}
+})
 
 
 const pname = '@seneca/redux'
 
 
-function Redux(this: any, options: any) {
+function Redux(this: any, options: any): {
+  name: string
+  exports: SenecaReduxExports
+} {
   const seneca = this
   const deep = seneca.util.deep
+  const { Skip, Required } = seneca.valid
 
   // NOTE: only ever add once
   // if (null != this.find_plugin('Redux')) {
@@ -63,7 +86,7 @@ function Redux(this: any, options: any) {
 
 
   if (options.debug) {
-    console.warn(pname, Pkg.version, options)
+    console.warn(pname, PKG_VERSION, options)
   }
 
   const name = options.name
@@ -90,7 +113,8 @@ function Redux(this: any, options: any) {
   }
 
 
-  const initialState: any = options.state
+  // A copy, as the slots are added to it, and Redux Toolkit freezes it.
+  const initialState: any = deep({}, options.state)
 
   // TODO: expose as message so that slots can be added dynamically
   for (let slotPath in options.slot) {
@@ -169,6 +193,17 @@ function Redux(this: any, options: any) {
           return
         }
 
+        // The result is the removed entity (load$, or a remote store), or null.
+        else if ('remove' === cmd) {
+          let removed: string[] = [msg.q?.id]
+          spaceRoot.list[slot] =
+            spaceRoot.list[slot].filter((entry: any) => !removed.includes(entry.id))
+          if (spaceRoot.item[slot] && removed.includes(spaceRoot.item[slot].id)) {
+            spaceRoot.item[slot] = null
+            spaceRoot.meta[slot].item.state = 'removed'
+          }
+        }
+
         // Don't store in redux if store$ directive is false
         else if (null != res) {
           if ('load' === cmd || 'save' === cmd) {
@@ -202,15 +237,6 @@ function Redux(this: any, options: any) {
               ...(entry.data$())
             }))
             slotKind.state = 'listed'
-          }
-        }
-        else if ('remove' === cmd) {
-          let removed: string[] = [msg.q?.id]
-          spaceRoot.list[slot] =
-            spaceRoot.list[slot].filter((entry: any) => !removed.includes(entry.id))
-          if (spaceRoot.item[slot] && removed.includes(spaceRoot.item[slot].id)) {
-            spaceRoot.item[slot] = null
-            spaceRoot.meta[slot].item.state = 'removed'
           }
         }
         else {
@@ -444,7 +470,7 @@ function isError(x: any) {
 }
 
 
-const SenecaContext = createContext(null)
+const SenecaContext = createContext<any>(null)
 
 const SenecaProvider = (spec: any) => {
   return React.createElement(
@@ -471,7 +497,8 @@ Object.defineProperty(Redux, 'name', { value: 'Redux' })
 
 
 export type {
-  SenecaReduxOptions
+  SenecaReduxOptions,
+  SenecaReduxExports,
 }
 
 export {

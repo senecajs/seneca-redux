@@ -1,0 +1,17 @@
+{
+  "name": "backend",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@seneca/entity": "^29.0.0",
+    "@seneca/gateway": "^2.0.0",
+    "@seneca/gateway-express": "^2.0.0",
+    "@seneca/repl": "^10.0.0",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.3.0",
+    "seneca": "^4.0.0"
+  }
+}
